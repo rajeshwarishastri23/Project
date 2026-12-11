@@ -1,0 +1,21 @@
+name: terraform-apply
+on:
+  push:
+    branches: [main]
+    paths: ["infra/envs/**", "infra/modules/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  dev:
+    uses: ./.github/workflows/_terraform-apply.yml
+    with: {env: dev}
+  staging:
+    needs: dev
+    uses: ./.github/workflows/_terraform-apply.yml
+    with: {env: staging}
+  prod:
+    needs: staging
+    uses: ./.github/workflows/_terraform-apply.yml
+    with: {env: prod}   # GitHub Environment 'prod' requires manual approval

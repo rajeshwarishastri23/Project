@@ -1,0 +1,26 @@
+name: _terraform-apply
+on:
+  workflow_call:
+    inputs:
+      env: {type: string, required: true}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  apply:
+    if: vars.AWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_version: 1.13.5}
+      - uses: ./.github/actions/setup-aws
+        with: {role-arn: "arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/github-tf-apply-${{ inputs.env }}"}
+      - name: Apply cluster then compute
+        run: |
+          for s in cluster compute; do
+            (cd infra/envs/${{ inputs.env }}/$s &&
+             terraform init -input=false -backend-config="bucket=platform-tfstate-${{ vars.AWS_ACCOUNT_ID }}" &&
+             terraform apply -input=false -auto-approve)
+          done

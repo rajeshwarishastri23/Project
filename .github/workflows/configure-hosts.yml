@@ -1,0 +1,23 @@
+name: configure-hosts
+on:
+  workflow_dispatch:
+    inputs:
+      env: {description: Environment, required: true, default: dev}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  configure:
+    if: vars.AWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ansible-core boto3 botocore
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - uses: ./.github/actions/setup-aws
+        with: {role-arn: "arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/github-tf-apply-${{ inputs.env }}"}
+      - working-directory: ansible
+        run: ansible-playbook playbooks/configure-hosts.yml --limit "env_${{ inputs.env }}"
