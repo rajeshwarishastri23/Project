@@ -1,0 +1,2 @@
+---
+common_packages: [git, jq, unzip, tar]

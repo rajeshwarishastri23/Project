@@ -1,0 +1,13 @@
+---
+- name: Roll back application release
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    release_name: myapp
+    namespace: myapp
+  tasks:
+    - name: Roll back to previous revision
+      ansible.builtin.command:
+        cmd: helm rollback {{ release_name }} {{ revision | default('') }} -n {{ namespace }} --wait --timeout 5m
+      changed_when: true
