@@ -1,0 +1,35 @@
+name: _deploy
+on:
+  workflow_call:
+    inputs:
+      env: {type: string, required: true}
+      tag: {type: string, required: true}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: vars.AWS_ENABLED == 'true'
+    runs-on: ${{ inputs.env == 'prod' && fromJSON('["self-hosted","linux","platform"]') || 'ubuntu-latest' }}
+    environment: ${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ansible-core kubernetes
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - uses: azure/setup-helm@v4
+      - uses: ./.github/actions/setup-aws
+        with: {role-arn: "arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/github-deploy-${{ inputs.env }}"}
+      - run: aws eks update-kubeconfig --name platform-${{ inputs.env }}
+      - name: Deploy (atomic; auto-rollback on failure)
+        run: |
+          ansible-playbook ansible/playbooks/deploy.yml \
+            -e env=${{ inputs.env }} \
+            -e image_repository=${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/myapp \
+            -e image_tag=${{ inputs.tag }}
+      - name: Smoke test
+        run: kubectl -n myapp rollout status deploy/myapp --timeout=120s
+      - name: Roll back on failure
+        if: failure()
+        run: ansible-playbook ansible/playbooks/rollback.yml

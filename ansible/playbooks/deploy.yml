@@ -1,0 +1,35 @@
+---
+# Deploys the Helm chart to an environment. Runs on the CI runner (localhost) with kubeconfig set up.
+- name: Deploy application with Helm
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    release_name: myapp
+    namespace: myapp
+    chart_path: "{{ playbook_dir }}/../../deploy/helm/myapp"
+  tasks:
+    - name: Require inputs
+      ansible.builtin.assert:
+        that:
+          - env is defined
+          - image_repository is defined
+          - image_tag is defined
+        fail_msg: "Pass -e env=... -e image_repository=... -e image_tag=..."
+
+    - name: Helm upgrade --install (atomic, waits for readiness)
+      kubernetes.core.helm:
+        name: "{{ release_name }}"
+        chart_ref: "{{ chart_path }}"
+        release_namespace: "{{ namespace }}"
+        create_namespace: true
+        values_files:
+          - "{{ chart_path }}/values.yaml"
+          - "{{ chart_path }}/values-{{ env }}.yaml"
+        values:
+          image:
+            repository: "{{ image_repository }}"
+            tag: "{{ image_tag }}"
+        atomic: true
+        wait: true
+        timeout: 5m

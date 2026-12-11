@@ -1,0 +1,17 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-image-registry
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: only-our-ecr
+      match:
+        any:
+          - resources: {kinds: [Pod], namespaces: [myapp]}
+      validate:
+        message: "Images must come from this account's ECR."
+        pattern:
+          spec:
+            containers:
+              - image: "*.dkr.ecr.*.amazonaws.com/*"

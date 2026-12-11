@@ -1,0 +1,8 @@
+replicaCount: 3
+autoscaling:
+  enabled: true
+ingress:
+  enabled: true
+  host: myapp.example.com
+serviceMonitor:
+  enabled: true
