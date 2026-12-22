@@ -1,0 +1,12 @@
+---
+- name: Configure bastion and runner hosts
+  hosts: role_bastion:role_runner
+  gather_facts: true
+  roles:
+    - common
+    - tooling
+
+- name: Register self-hosted runner
+  hosts: role_runner
+  roles:
+    - github_runner

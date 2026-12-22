@@ -1,0 +1,35 @@
+name: cd
+on:
+  workflow_run:
+    workflows: [app-ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag: {description: Image tag to promote, required: true}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  tag:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+    steps:
+      - id: t
+        run: |
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          echo "tag=${{ inputs.tag || '' }}${SHA:+${SHA::12}}" >> "$GITHUB_OUTPUT"
+  dev:
+    needs: tag
+    uses: ./.github/workflows/_deploy.yml
+    with: {env: dev, tag: "${{ needs.tag.outputs.tag }}"}
+  staging:
+    needs: [tag, dev]
+    uses: ./.github/workflows/_deploy.yml
+    with: {env: staging, tag: "${{ needs.tag.outputs.tag }}"}
+  prod:
+    needs: [tag, staging]
+    uses: ./.github/workflows/_deploy.yml
+    with: {env: prod, tag: "${{ needs.tag.outputs.tag }}"}  # manual approval via Environment

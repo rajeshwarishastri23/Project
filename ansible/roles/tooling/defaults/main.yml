@@ -1,0 +1,3 @@
+---
+tooling_kubectl_version: v1.31.0
+tooling_helm_version: v3.16.0

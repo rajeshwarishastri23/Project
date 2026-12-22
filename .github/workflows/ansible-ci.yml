@@ -1,0 +1,21 @@
+name: ansible-ci
+on:
+  pull_request:
+    paths: ["ansible/**"]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ansible-core ansible-lint yamllint boto3 botocore kubernetes
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - run: yamllint -c .yamllint ansible
+      - run: ansible-lint playbooks
+        working-directory: ansible
+        env: {ANSIBLE_INVENTORY: "localhost,"}
+      - run: ansible-playbook --syntax-check -i localhost, playbooks/deploy.yml playbooks/rollback.yml
+        working-directory: ansible

@@ -8,3 +8,4 @@ crash.log
 *.retry
 tfplan
 *.tfplan
+!infra/envs/**/terraform.tfvars

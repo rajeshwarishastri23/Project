@@ -1,0 +1,8 @@
+---
+github_runner_user: runner
+github_runner_dir: /opt/actions-runner
+github_runner_version: "2.321.0"
+# Registration token is passed at run time (never stored in Git):
+#   -e github_runner_registration_token=...
+github_runner_repo_url: https://github.com/rajeshwarishastri23/Project
+github_runner_labels: self-hosted,linux,platform
