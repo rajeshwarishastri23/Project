@@ -6,7 +6,7 @@
   gather_facts: false
   vars:
     release_name: myapp
-    namespace: myapp
+    k8s_namespace: myapp
     chart_path: "{{ playbook_dir }}/../../deploy/helm/myapp"
   tasks:
     - name: Require inputs
@@ -21,7 +21,7 @@
       kubernetes.core.helm:
         name: "{{ release_name }}"
         chart_ref: "{{ chart_path }}"
-        release_namespace: "{{ namespace }}"
+        release_namespace: "{{ k8s_namespace }}"
         create_namespace: true
         values_files:
           - "{{ chart_path }}/values.yaml"

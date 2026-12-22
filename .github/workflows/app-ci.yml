@@ -30,7 +30,7 @@ jobs:
       - id: meta
         run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
       - run: docker build -t myapp:${{ steps.meta.outputs.tag }} app
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.33.1
         with:
           image-ref: myapp:${{ steps.meta.outputs.tag }}
           severity: CRITICAL,HIGH

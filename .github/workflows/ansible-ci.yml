@@ -11,8 +11,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install ansible-core ansible-lint yamllint
+      - run: pip install ansible-core ansible-lint yamllint boto3 botocore kubernetes
       - run: ansible-galaxy collection install -r ansible/requirements.yml
       - run: yamllint -c .yamllint ansible
-      - run: ansible-lint ansible/playbooks
-      - run: ansible-playbook --syntax-check -i localhost, ansible/playbooks/deploy.yml ansible/playbooks/rollback.yml
+      - run: ansible-lint playbooks
+        working-directory: ansible
+        env: {ANSIBLE_INVENTORY: "localhost,"}
+      - run: ansible-playbook --syntax-check -i localhost, playbooks/deploy.yml playbooks/rollback.yml
+        working-directory: ansible

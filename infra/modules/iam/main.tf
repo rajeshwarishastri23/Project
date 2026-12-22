@@ -10,7 +10,6 @@ terraform {
 
 locals {
   sub_pr   = "repo:${var.github_repo}:pull_request"
-  sub_main = "repo:${var.github_repo}:ref:refs/heads/main"
   sub_envs = { for e in var.environments : e => "repo:${var.github_repo}:environment:${e}" }
 }
 
